@@ -1,0 +1,1391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Coding Manual — Saldaña | Qualitative Coding Deep Dive</title>
+<style>
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:#0f0f23;color:#e8e8f0;font-family:'Segoe UI',system-ui,sans-serif;height:100vh;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:center}
+  #shell{width:100%;max-width:1100px;position:relative;padding:0 12px}
+  .topbar{display:flex;justify-content:space-between;align-items:center;padding:8px 0;margin-bottom:6px}
+  .course-tag{font-size:11px;color:#C9A84C;letter-spacing:2px;text-transform:uppercase;font-weight:700}
+  .slide-counter{font-size:11px;color:#6b6b9a;letter-spacing:1px}
+  .stage{position:relative;width:100%;height:72vh;min-height:440px}
+  .slide{position:absolute;inset:0;opacity:0;pointer-events:none;transition:opacity .22s ease;border-radius:14px;padding:38px 48px;display:flex;flex-direction:column;justify-content:flex-start;overflow:hidden}
+  .slide.active{opacity:1;pointer-events:auto}
+
+  /* Background variants */
+  .bg-navy{background:linear-gradient(145deg,#0D0D2B 0%,#141438 100%);border:1px solid #1e1e50}
+  .bg-dark{background:linear-gradient(145deg,#0a0a1e 0%,#0f0f30 100%);border:1px solid #1e1e50}
+  .bg-teal{background:linear-gradient(145deg,#0D2B2A 0%,#0f2f2e 100%);border:1px solid #1e4040}
+  .bg-gold{background:linear-gradient(145deg,#1a1200 0%,#221800 100%);border:1px solid #3a2800}
+  .bg-purple{background:linear-gradient(145deg,#140d1f 0%,#1a1030 100%);border:1px solid #2a1a40}
+
+  /* Accent bar */
+  .accent-bar{height:4px;border-radius:2px;margin-bottom:26px;width:64px}
+  .gold-bar{background:linear-gradient(90deg,#C9A84C,#e8c46a)}
+  .teal-bar{background:linear-gradient(90deg,#2A8C7A,#3db89e)}
+  .purple-bar{background:linear-gradient(90deg,#7c3aed,#a855f7)}
+
+  /* Typography */
+  .eyebrow{font-size:11px;color:#C9A84C;letter-spacing:2.5px;text-transform:uppercase;font-weight:700;margin-bottom:10px}
+  .slide-title{font-size:2.1rem;font-weight:800;line-height:1.15;margin-bottom:8px;color:#ffffff}
+  .slide-subtitle{font-size:1rem;color:#9090c0;margin-bottom:24px;line-height:1.5}
+  .slide-title.large{font-size:2.8rem}
+  .slide-title.small{font-size:1.5rem}
+  .body-text{font-size:0.93rem;color:#c8c8e8;line-height:1.75}
+  .body-text.lg{font-size:1.05rem}
+  .highlight{color:#C9A84C;font-weight:700}
+  .highlight-teal{color:#3db89e;font-weight:700}
+  .dim{color:#6b6b9a}
+
+  /* Cards */
+  .card-grid{display:grid;gap:14px;margin-top:16px}
+  .card-grid.col2{grid-template-columns:1fr 1fr}
+  .card-grid.col3{grid-template-columns:1fr 1fr 1fr}
+  .card-grid.col4{grid-template-columns:1fr 1fr 1fr 1fr}
+  .card{background:rgba(255,255,255,0.05);border:1px solid rgba(255,255,255,0.1);border-radius:10px;padding:16px 18px}
+  .card.gold-accent{border-left:3px solid #C9A84C}
+  .card.teal-accent{border-left:3px solid #2A8C7A}
+  .card.purple-accent{border-left:3px solid #7c3aed}
+  .card-title{font-size:0.82rem;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:6px;color:#C9A84C}
+  .card-title.teal{color:#3db89e}
+  .card-title.purple{color:#a855f7}
+  .card-body{font-size:0.83rem;color:#b0b0d0;line-height:1.6}
+
+  /* Quote block */
+  .quote-block{background:rgba(201,168,76,0.08);border-left:3px solid #C9A84C;border-radius:0 10px 10px 0;padding:16px 20px;margin:16px 0;font-style:italic;color:#d4c4a0;font-size:0.9rem;line-height:1.7}
+  .quote-block cite{display:block;margin-top:8px;font-style:normal;font-size:0.78rem;color:#8888aa;font-weight:600}
+  .quote-block.teal{background:rgba(42,140,122,0.08);border-left-color:#2A8C7A;color:#a0d4c8}
+
+  /* List styles */
+  .method-list{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+  .method-list li{background:rgba(255,255,255,0.04);border:1px solid rgba(255,255,255,0.08);border-radius:8px;padding:10px 14px;font-size:0.83rem;color:#c0c0e0;display:flex;align-items:center;gap:8px}
+  .method-list li .dot{width:8px;height:8px;border-radius:50%;background:#C9A84C;flex-shrink:0}
+  .method-list li .dot.teal{background:#2A8C7A}
+  .method-list li .dot.purple{background:#7c3aed}
+
+  /* Progress chain */
+  .chain{display:flex;align-items:center;flex-wrap:wrap;gap:6px;margin:20px 0}
+  .chain-item{background:rgba(201,168,76,0.12);border:1px solid #C9A84C;border-radius:20px;padding:6px 14px;font-size:0.78rem;font-weight:700;color:#C9A84C}
+  .chain-arrow{color:#4a4a6a;font-size:0.9rem;font-weight:700}
+
+  /* Activity box */
+  .activity-box{background:rgba(42,140,122,0.1);border:1px solid rgba(42,140,122,0.3);border-radius:10px;padding:20px 24px;margin-top:16px}
+  .activity-label{font-size:10px;letter-spacing:2px;text-transform:uppercase;font-weight:800;color:#3db89e;margin-bottom:8px}
+  .activity-prompt{font-size:0.88rem;color:#c0e8e0;line-height:1.65}
+  .activity-textarea{width:100%;background:rgba(0,0,0,0.3);border:1px solid rgba(42,140,122,0.3);border-radius:8px;padding:12px;color:#e0e0f0;font-size:0.85rem;resize:vertical;margin-top:10px;min-height:80px;font-family:inherit}
+  .activity-textarea:focus{outline:none;border-color:#2A8C7A}
+  .save-btn{margin-top:8px;background:#2A8C7A;color:#fff;border:none;border-radius:6px;padding:7px 18px;font-size:0.8rem;font-weight:700;cursor:pointer;letter-spacing:0.5px}
+  .save-btn:hover{background:#3db89e}
+  .saved-note{font-size:0.75rem;color:#3db89e;margin-top:4px;display:none}
+
+  /* Code example */
+  .code-ex{background:#0a0a1a;border:1px solid #2a2a50;border-radius:8px;padding:14px 18px;margin:10px 0;font-family:'Courier New',monospace;font-size:0.8rem}
+  .data-line{color:#9090c0}
+  .code-line{color:#C9A84C;font-weight:700}
+
+  /* Two-column layout */
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:24px;margin-top:16px}
+  .two-col.thirds{grid-template-columns:1fr 2fr}
+  .two-col.rev-thirds{grid-template-columns:2fr 1fr}
+
+  /* Tag badges */
+  .tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+  .tag{padding:4px 10px;border-radius:12px;font-size:0.72rem;font-weight:700;letter-spacing:0.5px}
+  .tag.gold{background:rgba(201,168,76,0.15);color:#C9A84C;border:1px solid rgba(201,168,76,0.3)}
+  .tag.teal{background:rgba(42,140,122,0.15);color:#3db89e;border:1px solid rgba(42,140,122,0.3)}
+  .tag.purple{background:rgba(124,58,237,0.15);color:#a855f7;border:1px solid rgba(124,58,237,0.3)}
+
+  /* Big stat */
+  .stat-row{display:flex;gap:20px;margin:20px 0;flex-wrap:wrap}
+  .stat{text-align:center;flex:1;min-width:120px}
+  .stat-num{font-size:3rem;font-weight:900;color:#C9A84C;line-height:1}
+  .stat-label{font-size:0.75rem;color:#7070a0;text-transform:uppercase;letter-spacing:1px;margin-top:4px}
+
+  /* Theory ladder */
+  .ladder{display:flex;flex-direction:column;gap:4px;margin:14px 0}
+  .rung{display:flex;align-items:center;gap:12px;padding:8px 14px;border-radius:8px;font-size:0.85rem}
+  .rung.r1{background:rgba(201,168,76,0.08);color:#d4c080}
+  .rung.r2{background:rgba(201,168,76,0.12);color:#d8c870}
+  .rung.r3{background:rgba(201,168,76,0.16);color:#dccc60}
+  .rung.r4{background:rgba(201,168,76,0.20);color:#e0d050}
+  .rung.r5{background:rgba(201,168,76,0.24);color:#e4d440}
+  .rung.r6{background:rgba(201,168,76,0.28);color:#e8d820}
+  .rung.r7{background:rgba(201,168,76,0.32);color:#C9A84C;font-weight:800}
+  .rung-num{font-weight:800;color:#C9A84C;min-width:20px}
+
+  /* Navigation */
+  .nav{display:flex;align-items:center;justify-content:center;gap:20px;padding:10px 0}
+  .nav-btn{background:#C9A84C;color:#0D0D2B;border:none;border-radius:8px;padding:9px 24px;font-size:0.88rem;font-weight:800;cursor:pointer;letter-spacing:0.5px;transition:background .15s,transform .1s}
+  .nav-btn:hover{background:#e8c46a;transform:translateY(-1px)}
+  .nav-btn:disabled{background:#2a2a3a;color:#4a4a6a;cursor:not-allowed;transform:none}
+  .dots{display:flex;gap:5px;flex-wrap:wrap;max-width:400px;justify-content:center}
+  .dot-nav{width:7px;height:7px;border-radius:50%;background:#2a2a4a;cursor:pointer;transition:background .15s,transform .15s}
+  .dot-nav.active{background:#C9A84C;transform:scale(1.3)}
+  .dot-nav:hover{background:#7070a0}
+  .progress-bar{height:2px;background:linear-gradient(90deg,#C9A84C,#e8c46a);transition:width .3s;border-radius:1px;position:absolute;bottom:0;left:0;border-radius:0 0 14px 14px}
+
+  /* Section divider slide */
+  .section-hero{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;height:100%}
+  .section-num{font-size:5rem;font-weight:900;color:rgba(201,168,76,0.12);line-height:1;margin-bottom:-20px}
+  .section-label{font-size:0.8rem;letter-spacing:4px;text-transform:uppercase;color:#C9A84C;margin-bottom:12px}
+
+  /* Scrollable content */
+  .scrollable{overflow-y:auto;max-height:calc(72vh - 140px);padding-right:8px}
+  .scrollable::-webkit-scrollbar{width:4px}
+  .scrollable::-webkit-scrollbar-track{background:rgba(255,255,255,0.03)}
+  .scrollable::-webkit-scrollbar-thumb{background:#2a2a50;border-radius:2px}
+
+  /* Gear icon */
+  .icon-circle{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:1rem;flex-shrink:0}
+  .icon-circle.gold{background:rgba(201,168,76,0.15)}
+  .icon-circle.teal{background:rgba(42,140,122,0.15)}
+</style>
+</head>
+<body>
+<div id="shell">
+  <div class="topbar">
+    <span class="course-tag">📚 The Coding Manual — Johnny Saldaña</span>
+    <span class="slide-counter" id="ctr">1 / 46</span>
+  </div>
+
+  <div class="stage" id="stage">
+    <div class="progress-bar" id="pbar" style="width:2%"></div>
+
+    <!-- ═══ SLIDE 1: TITLE ═══ -->
+    <div class="slide bg-navy active">
+      <div style="flex:1;display:flex;flex-direction:column;justify-content:center">
+        <div class="eyebrow">Qualitative Research Methods</div>
+        <div class="slide-title large" style="font-size:2.5rem;margin-bottom:16px">The Coding Manual<br>for Qualitative<br>Researchers</div>
+        <div class="accent-bar gold-bar"></div>
+        <div class="body-text lg" style="max-width:600px">A comprehensive guide to <span class="highlight">First Cycle</span> and <span class="highlight">Second Cycle</span> coding methods, the <span class="highlight-teal">Code-to-Theory model</span>, and analytic memo writing — based on Johnny Saldaña's foundational text.</div>
+        <div class="tags" style="margin-top:24px">
+          <span class="tag gold">For RAs & New Researchers</span>
+          <span class="tag teal">Grounded Theory</span>
+          <span class="tag gold">Qualitative Analysis</span>
+          <span class="tag teal">Mixed Methods</span>
+        </div>
+      </div>
+      <div style="font-size:0.75rem;color:#3a3a5a;margin-top:auto;padding-top:12px">Saldaña, J. (2021). <em>The Coding Manual for Qualitative Researchers</em> (4th ed.). SAGE Publications.</div>
+    </div>
+
+    <!-- ═══ SLIDE 2: WHAT IS CODING? ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Foundations</div>
+      <div class="slide-title">What Is a Code?</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="body-text lg" style="margin-bottom:20px">A code is "<span class="highlight">a word or short phrase that symbolically assigns a summative, salient, essence-capturing, and/or evocative attribute</span> for a portion of language-based or visual data."</div>
+      <div class="two-col">
+        <div>
+          <div class="card gold-accent">
+            <div class="card-title">What Can Be Coded?</div>
+            <div class="card-body">Participant words & phrases • Emotions & reactions • Actions & processes • Values & beliefs • Events & rituals • Relationships • Silences & non-verbals • Documents & artifacts • Images & video</div>
+          </div>
+        </div>
+        <div>
+          <div class="card teal-accent">
+            <div class="card-title teal">The Coding Purpose</div>
+            <div class="card-body">Coding is not just labeling — it is <strong>interpretation</strong>. The act of coding compels you to read carefully, reflect deeply, and begin taking intellectual ownership of your data.</div>
+          </div>
+        </div>
+      </div>
+      <div class="quote-block" style="margin-top:16px">"A code in qualitative inquiry is most often a word or short phrase that symbolically assigns a summative, salient, essence-capturing, and/or evocative attribute for a portion of language-based or visual data."<cite>— Saldaña, 2021, p. 4</cite></div>
+    </div>
+
+    <!-- ═══ SLIDE 3: CODING AS CRAFT ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Foundations</div>
+      <div class="slide-title">Coding as a Craft</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:16px">Saldaña — a theatre practitioner and qualitative methodologist — frames coding as both <span class="highlight">art</span> and <span class="highlight">craft</span>. Art requires creativity and intuition. Craft requires discipline and skill.</div>
+          <div class="quote-block">"Code smart, not hard."<cite>— Saldaña</cite></div>
+          <div class="body-text" style="margin-top:12px">Coding is not mechanical labeling. It is a <span class="highlight-teal">reflective, iterative, interpretive act</span> — you cycle through data multiple times, refining your understanding with each pass.</div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Two Cycle Framework</div>
+            <div class="card-body"><strong>First Cycle:</strong> Initial labeling — stay close to the data, explore all possibilities.<br><br><strong>Second Cycle:</strong> Refine, cluster, categorize — move toward themes, concepts, and theory.</div>
+          </div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Coding is NOT</div>
+            <div class="card-body">• A one-time activity<br>• A search for "the right answer"<br>• A mechanical algorithm<br>• The same for every study</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 4: FROM CODES TO THEORY ═══ -->
+    <div class="slide bg-navy">
+      <div class="eyebrow">The Big Picture</div>
+      <div class="slide-title">From Codes to Theory</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="body-text lg" style="margin-bottom:12px">Coding is not the destination — it is the pathway. Saldaña maps the full analytic journey:</div>
+      <div class="ladder">
+        <div class="rung r1"><span class="rung-num">1</span><span>Raw Data (transcripts, field notes, documents, images)</span></div>
+        <div class="rung r2"><span class="rung-num">2</span><span><strong>Codes</strong> — words/phrases that label key moments in data</span></div>
+        <div class="rung r3"><span class="rung-num">3</span><span><strong>Categories</strong> — clusters of codes that share meaning</span></div>
+        <div class="rung r4"><span class="rung-num">4</span><span><strong>Themes</strong> — extended phrases capturing a pattern of meaning</span></div>
+        <div class="rung r5"><span class="rung-num">5</span><span><strong>Concepts</strong> — abstract, transferable ideas beyond the local data</span></div>
+        <div class="rung r6"><span class="rung-num">6</span><span><strong>Assertions / Propositions</strong> — statements about how concepts relate</span></div>
+        <div class="rung r7"><span class="rung-num">7</span><span>🌟 <strong>Theory</strong> — a generalizable explanatory framework</span></div>
+      </div>
+      <div class="body-text dim" style="margin-top:10px;font-size:0.8rem">Not every study reaches theory — but every study moves through <em>at least</em> codes and categories.</div>
+    </div>
+
+    <!-- ═══ SLIDE 5: QUANTITATIVE VS QUALITATIVE ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Foundations</div>
+      <div class="slide-title">How Qualitative Analysis Works</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="quote-block">"Quantitative analysis calculates the mean. Qualitative analysis calculates <em>meaning</em>."<cite>— Saldaña, 2021</cite></div>
+      <div class="two-col" style="margin-top:16px">
+        <div>
+          <div class="card gold-accent">
+            <div class="card-title">The Synthesis Process</div>
+            <div class="card-body">When you code data, you are grouping things that "look alike" and "feel alike" (Lincoln & Guba, 1985). This takes:<br><br>• <strong>Classification reasoning</strong> — logical grouping<br>• <strong>Tacit sense</strong> — intuitive pattern recognition<br>• <strong>Reflection</strong> — questioning your own interpretations</div>
+          </div>
+        </div>
+        <div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Codes → Categories Example</div>
+            <div class="card-body"><em>From Harry, Sturges & Klingner (2005):</em><br><br>classroom materials + computers + textbooks<br>↓<br><strong>Category: RESOURCES</strong><br><br>pedagogical + socio-emotional + technical<br>↓<br><strong>Category: INSTRUCTIONAL SKILLS</strong></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 6: SECTION BREAK — FIRST CYCLE ═══ -->
+    <div class="slide bg-navy">
+      <div class="section-hero">
+        <div class="section-num">01</div>
+        <div class="section-label">Part One</div>
+        <div class="slide-title large" style="text-align:center;margin-bottom:16px">First Cycle<br>Coding Methods</div>
+        <div class="accent-bar gold-bar" style="margin:0 auto 20px"></div>
+        <div class="body-text" style="max-width:500px;text-align:center;color:#9090c0">The first pass through your data — staying close, exploring widely, labeling what you see. Think of First Cycle as opening your eyes before deciding what to look at.</div>
+        <div class="tags" style="justify-content:center;margin-top:20px">
+          <span class="tag gold">12 Core Methods</span>
+          <span class="tag teal">Descriptive to Conceptual</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 7: FIRST CYCLE OVERVIEW ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle Methods</div>
+      <div class="slide-title small">First Cycle Coding — Overview</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="card-grid col3" style="margin-top:8px">
+        <div class="card gold-accent"><div class="card-title">Attribute Coding</div><div class="card-body">Labels basic demographics & context before analysis begins</div></div>
+        <div class="card gold-accent"><div class="card-title">Descriptive Coding</div><div class="card-body">Nouns/noun phrases identifying the topic of a passage</div></div>
+        <div class="card gold-accent"><div class="card-title">In Vivo Coding</div><div class="card-body">Participant's exact words as codes — honors their voice</div></div>
+        <div class="card teal-accent"><div class="card-title teal">Process Coding</div><div class="card-body">Gerunds (-ing words) to capture action, change, sequence</div></div>
+        <div class="card teal-accent"><div class="card-title teal">Initial Coding</div><div class="card-body">Open GT coding — explore all analytic directions</div></div>
+        <div class="card teal-accent"><div class="card-title teal">Emotion Coding</div><div class="card-body">Identifies emotions felt by participants or inferred by researcher</div></div>
+        <div class="card purple-accent"><div class="card-title purple">Values Coding</div><div class="card-body">Captures values, attitudes, and beliefs (worldview)</div></div>
+        <div class="card purple-accent"><div class="card-title purple">Versus Coding</div><div class="card-body">X vs. Y — identifies conflicts, tensions, power struggles</div></div>
+        <div class="card purple-accent"><div class="card-title purple">Holistic Coding</div><div class="card-body">Single gestalt code for a large chunk of data (first pass)</div></div>
+        <div class="card gold-accent"><div class="card-title">Concept Coding</div><div class="card-body">Abstract, higher-order labels beyond observable behavior</div></div>
+        <div class="card teal-accent"><div class="card-title teal">Provisional Coding</div><div class="card-body">A priori codes from prior literature or theory</div></div>
+        <div class="card purple-accent"><div class="card-title purple">Narrative Coding</div><div class="card-body">Story structures & narrative elements in data</div></div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 8: ATTRIBUTE CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 1</div>
+      <div class="slide-title">Attribute Coding</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> The notation of basic descriptive information — demographics, setting, data format, time frame — placed at the <em>beginning</em> of a data set rather than embedded within it.</div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">What Gets Coded?</div>
+            <div class="card-body">• Fieldwork setting (school, city, country)<br>• Participant demographics (age, gender, race/ethnicity)<br>• Data format (interview, field note, document)<br>• Time frame (date, time of interview)<br>• Study-specific variables</div>
+          </div>
+          <div class="body-text dim" style="font-size:0.8rem">Aligned with CAQDAS (Computer-Assisted Qualitative Data Analysis Software) syntax.</div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">Best For</div>
+            <div class="card-body">Studies with multiple participants & sites, diverse data types, participant demographics as key variables.</div>
+          </div>
+          <div class="card gold-accent">
+            <div class="card-title">File Naming Example</div>
+            <div class="card-body" style="font-family:monospace;font-size:0.85rem">M-SERVER-22-MAY29-2014.docx<br><br><span class="dim">Gender-Occupation-Age-Date</span><br><br>Friese (2014): embed attribute descriptors in digital file names for easier retrieval.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 9: IN VIVO CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 2</div>
+      <div class="slide-title">In Vivo Coding</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Using the participant's exact words or phrases as codes. "In vivo" = <em>in that which is alive.</em></div>
+          <div class="quote-block teal">"The terms used by participants themselves."<cite>— Strauss, 1987, p. 33</cite></div>
+          <div class="body-text" style="margin-top:12px;margin-bottom:12px">Also called: literal coding, verbatim coding, emic coding, indigenous coding. In Vivo codes are placed in <span class="highlight">quotation marks</span> to distinguish participant language from researcher language.</div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Why It Matters</div>
+            <div class="card-body">Honors the <em>emic perspective</em> — keeps data rooted in participants' own meaning-making, especially critical in youth research, action research, and community-based participatory research.</div>
+          </div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Best For</div>
+            <div class="card-body">• Beginning qualitative researchers<br>• Studies prioritizing participant voice<br>• Educational ethnographies with youth<br>• Grounded theory (used alongside Initial Coding)<br>• Action & participatory research</div>
+          </div>
+          <div class="code-ex">
+            <div class="data-line">"Sometimes I feel like I have to</div>
+            <div class="data-line"> code-switch just to survive in class."</div>
+            <div class="code-line">→ "code-switching to survive"</div>
+            <div class="code-line">→ "surviving in class"</div>
+          </div>
+          <div class="body-text dim" style="font-size:0.78rem">Saldaña's personal "go-to" first method with interview transcript data.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 10: PROCESS CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 3</div>
+      <div class="slide-title">Process Coding</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Uses <span class="highlight">gerunds (-ing words)</span> exclusively to capture action, change, sequence, and process in the data.</div>
+          <div class="body-text" style="margin-bottom:14px">Processes can be strategic, routine, random, novel, or automatic. They imply actions intertwined with <em>time</em> — things that emerge, change, or unfold in sequence.</div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Classic Example: Tuckman's Group Stages</div>
+            <div class="card-body">Forming → Storming → Norming → Performing → Adjourning<br><br>Each stage is a Process Code — an action happening over time.</div>
+          </div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Process Code Examples</div>
+            <div class="card-body"><em>Observable:</em> reading, playing, eating<br><em>Conceptual:</em> struggling, negotiating, surviving, adapting<br><em>Identity:</em> "people do rather than have" identity (Willig, 2015)</div>
+          </div>
+          <div class="code-ex">
+            <div class="data-line">"I kept trying to fit in but nobody</div>
+            <div class="data-line"> ever seemed to notice me."</div>
+            <div class="code-line">→ STRUGGLING TO FIT IN</div>
+            <div class="code-line">→ SEEKING RECOGNITION</div>
+            <div class="code-line">→ FEELING INVISIBLE</div>
+          </div>
+          <div class="body-text dim" style="font-size:0.78rem;margin-top:8px">In GT: Process Coding runs simultaneously with In Vivo, Initial, Focused, and Axial Coding.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 11: INITIAL CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 4 (Grounded Theory)</div>
+      <div class="slide-title">Initial Coding</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Open, exploratory first-cycle coding that "breaks down qualitative data into discrete parts, closely examines them, and compares them for similarities and differences" (Strauss & Corbin, 1998).</div>
+          <div class="body-text" style="margin-bottom:14px">Previously called "open coding." Initial Coding is not a rigid method — it is a disposition: remain open to <em>all possible theoretical directions.</em></div>
+          <div class="quote-block">"Remain open to all possible theoretical directions suggested by your interpretations of the data."<cite>— Charmaz, 2014</cite></div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">How It Works</div>
+            <div class="card-body">• Line-by-line coding of interview transcripts<br>• Can include In Vivo &amp; Process codes<br>• Tentative — codes may be reworded later<br>• Generates analytic leads for deeper exploration<br>• Signals when more data may be needed</div>
+          </div>
+          <div class="card teal-accent">
+            <div class="card-title teal">GT Canon Sequence</div>
+            <div class="card-body">In Vivo → Process → <strong>Initial Coding</strong> → Focused Coding → Axial Coding → Theoretical Coding</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 12: DESCRIPTIVE CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 5</div>
+      <div class="slide-title">Descriptive Coding</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Summarizes the basic <em>topic</em> of a passage — most often a <span class="highlight">noun or noun phrase</span>. Also called "topic coding," "hashtag coding."</div>
+          <div class="quote-block">"It is important that these are identifications of the <em>topic</em>, not abbreviations of the <em>content</em>. The topic is what is talked about. The content is the substance of the message."<cite>— Tesch, 1990, p. 119</cite></div>
+          <div class="card gold-accent" style="margin-top:12px">
+            <div class="card-title">Best For</div>
+            <div class="card-body">Beginning researchers • Ethnographies • Non-interview data (field notes, documents, social media) • Audio/video archives</div>
+          </div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">⚠️ Limitation</div>
+            <div class="card-body">Saldaña <strong>does not recommend</strong> Descriptive Coding for individual case study or small-group interview transcripts. Noun-based codes won't reveal insight into participants' minds.<br><br>Use <em>instead</em>: In Vivo, Values, Emotion, or Dramaturgical Coding.</div>
+          </div>
+          <div class="code-ex">
+            <div class="data-line">"She came home from school crying</div>
+            <div class="data-line"> and wouldn't tell me why."</div>
+            <div class="code-line">→ SCHOOL EXPERIENCE</div>
+            <div class="code-line">→ CHILD DISTRESS</div>
+            <div class="code-line">→ PARENT-CHILD COMMUNICATION</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 13: EMOTION CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 6</div>
+      <div class="slide-title">Emotion Coding</div>
+      <div class="accent-bar purple-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Labels the emotions recalled, experienced by the participant, or inferred by the researcher.</div>
+          <div class="quote-block">"One can't separate emotion from action; they flow together, one leading into the other."<cite>— Corbin & Strauss, 2015, p. 23</cite></div>
+          <div class="body-text" style="margin-top:12px">Emotions are "a feeling and its distinctive thoughts, psychological and biological states, and range of propensities to act" (Goleman, 1995). Scrutinizing emotions reveals not just individuals but <span class="highlight">the mood of a society</span> — its ethos.</div>
+        </div>
+        <div>
+          <div class="card purple-accent" style="margin-bottom:12px">
+            <div class="card-title purple">Best For</div>
+            <div class="card-body">Identity studies • Social relationships • Decision-making research • Intrapersonal experiences • Racial identity studies • Trauma-informed research</div>
+          </div>
+          <div class="card gold-accent">
+            <div class="card-title">Researcher Skill Required</div>
+            <div class="card-body">• Reading non-verbal cues<br>• Inferring underlying affects<br>• Empathizing with participants<br>• Distinguishing felt vs. performed emotions</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 14: VALUES CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 7</div>
+      <div class="slide-title">Values Coding</div>
+      <div class="accent-bar purple-bar"></div>
+      <div class="body-text lg" style="margin-bottom:16px">Captures a participant's <span class="highlight">values, attitudes, and beliefs</span> — representing their worldview.</div>
+      <div class="card-grid col3" style="margin-bottom:16px">
+        <div class="card gold-accent">
+          <div class="card-title">Value</div>
+          <div class="card-body">The <em>importance</em> we attribute to a person, thing, or idea. "The greater the personal meaning, the greater the personal value."</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal">Attitude</div>
+          <div class="card-body">The <em>way we think and feel</em> about something. Part of a relatively enduring system of evaluative reactions.</div>
+        </div>
+        <div class="card purple-accent">
+          <div class="card-title purple">Belief</div>
+          <div class="card-body"><em>What we hold to be true</em> — includes assumptions, biases, morals, opinions. "Rules for action" (Stern & Porr, 2011).</div>
+        </div>
+      </div>
+      <div class="two-col">
+        <div class="body-text">Values are formed through social interactions, cultural & religious memberships, and generational cohorts. They evolve over time.</div>
+        <div class="card teal-accent">
+          <div class="card-title teal">Best For</div>
+          <div class="card-body">Cultural values • Identity studies • Racial socialization research • Critical ethnography • Appreciative inquiry • Oral history</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 15: VERSUS CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Method 8</div>
+      <div class="slide-title">Versus Coding</div>
+      <div class="accent-bar purple-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Identifies individuals, groups, systems, or phenomena in <span class="highlight">direct conflict</span> using X vs. Y binary codes. Based on Wolcott's (2003) concept of a <em>moiety</em> — one of two mutually exclusive divisions.</div>
+          <div class="body-text" style="margin-bottom:14px">There is generally an <span class="highlight-teal">asymmetrical power balance</span> between moieties — which makes this method powerful for critical and equity-focused research.</div>
+          <div class="card purple-accent">
+            <div class="card-title purple">Examples</div>
+            <div class="card-body">Teachers vs. Technocrats • Work vs. Play • Insiders vs. Outsiders • School-home vs. Street-home • Complying vs. Resisting</div>
+          </div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Best For</div>
+            <div class="card-body">Policy studies • Gender studies • Institutional ethnography • Critical discourse analysis • Microaggression research • Cross-cultural conflict studies</div>
+          </div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Theoretical Alignment</div>
+            <div class="card-body">Foucault's theories of power & knowledge — "Where there is power, there is resistance" — make Versus Coding a natural analytic heuristic.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 16: CONCEPT & HOLISTIC & PROVISIONAL ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Methods 9–11</div>
+      <div class="slide-title small">More First Cycle Methods</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="card-grid col3" style="margin-top:8px">
+        <div class="card gold-accent">
+          <div class="card-title">Concept Coding</div>
+          <div class="card-body">Assigns <strong>meso or macro-level abstract meaning</strong> to data — beyond the tangible and apparent. A concept suggests a "bigger picture" idea.<br><br><em>Example:</em> "buying things at the mall" → CONSUMING; "pressing piano keys" → MAKING MUSIC<br><br>Best for: Theory-building studies, cultural analysis, sociopolitical research.</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal">Holistic Coding</div>
+          <div class="card-body">Applies a <strong>single gestalt code to a large chunk of data</strong> — a "first pass" before more detailed coding.<br><br>Analogous to scanning a document for key topics before deep reading. Used when data is voluminous and an overview is needed first.<br><br>Best for: Large data sets, video analysis, first-pass ethnographic notes.</div>
+        </div>
+        <div class="card purple-accent">
+          <div class="card-title purple">Provisional Coding</div>
+          <div class="card-body">Uses an <strong>a priori code list</strong> from prior literature, theory, or existing frameworks. Codes are applied with the expectation they may be modified.<br><br><em>Example:</em> Using racial identity theory dimensions as provisional codes before reading transcripts.<br><br>Best for: Theory-testing studies, mixed methods, literature-driven frameworks.</div>
+        </div>
+      </div>
+      <div class="quote-block" style="margin-top:16px">"All proposed codes during the first cycle are tentative and provisional. Some codes may be reworded as analysis progresses."<cite>— Saldaña, 2021</cite></div>
+    </div>
+
+    <!-- ═══ SLIDE 17: MAGNITUDE CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">First Cycle — Special Method</div>
+      <div class="slide-title">Magnitude Coding</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Adds a supplemental alphanumeric or symbolic subcode to an existing code to indicate <em>intensity, frequency, direction, presence, or evaluative content.</em></div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">What Gets Tagged?</div>
+            <div class="card-body">Quality • Strength • Depth • Perceived importance • Sentiment • Salience • Frequency (always, sometimes, rarely) • Direction (positive, negative, neutral)</div>
+          </div>
+          <div class="body-text">Magnitude codes can be <span class="highlight">qualitative</span> (e.g., strong/moderate/weak), <span class="highlight">quantitative</span> (1–5 scale), or <span class="highlight">nominal</span> (+/−/~).</div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Mixed Methods Connection</div>
+            <div class="card-body">Magnitude Coding can <strong>"quantitize"</strong> qualitative data for statistical comparison between groups. Useful for content analysis, mixed methods, and sentiment analysis of social media.</div>
+          </div>
+          <div class="code-ex">
+            <div class="data-line">"I feel somewhat better today"</div>
+            <div class="code-line">EMOTION CODE: JOY (+2)</div>
+            <div style="margin-top:8px" class="data-line">"I'm completely devastated"</div>
+            <div class="code-line">EMOTION CODE: GRIEF (−5)</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 18: ACTIVITY — FIRST CYCLE PRACTICE ═══ -->
+    <div class="slide bg-teal">
+      <div class="eyebrow">🎯 Activity — First Cycle Practice</div>
+      <div class="slide-title small">Apply Three Methods to This Excerpt</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="code-ex" style="margin-bottom:14px;font-family:inherit;background:rgba(0,0,0,0.4);font-size:0.88rem">
+        <div style="color:#c0e8e0;line-height:1.7">"I grew up in a home where education was everything — my mom said college was non-negotiable. But at school, being smart felt like a target on my back. I stopped raising my hand. I learned to be two different people."</div>
+      </div>
+      <div class="card-grid col3" style="margin-bottom:12px">
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">In Vivo Code</div>
+          <div class="activity-prompt">Write a code using the participant's exact words.</div>
+          <textarea class="activity-textarea" id="a1" placeholder="e.g., 'being two different people'" rows="3"></textarea>
+        </div>
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">Process Code</div>
+          <div class="activity-prompt">Write a gerund (-ing) code for an action in this data.</div>
+          <textarea class="activity-textarea" id="a2" placeholder="e.g., SUPPRESSING ACADEMIC IDENTITY" rows="3"></textarea>
+        </div>
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">Values Code</div>
+          <div class="activity-prompt">Identify a value, attitude, or belief expressed here.</div>
+          <textarea class="activity-textarea" id="a3" placeholder="e.g., VALUE: Education as survival" rows="3"></textarea>
+        </div>
+      </div>
+      <button class="save-btn" onclick="saveActivity('act1',['a1','a2','a3'])">💾 Save My Codes</button>
+      <span class="saved-note" id="act1-saved">✓ Saved!</span>
+    </div>
+
+    <!-- ═══ SLIDE 19: SECTION BREAK — SECOND CYCLE ═══ -->
+    <div class="slide bg-navy">
+      <div class="section-hero">
+        <div class="section-num">02</div>
+        <div class="section-label">Part Two</div>
+        <div class="slide-title large" style="text-align:center;margin-bottom:16px">Second Cycle<br>Coding Methods</div>
+        <div class="accent-bar teal-bar" style="margin:0 auto 20px"></div>
+        <div class="body-text" style="max-width:500px;text-align:center;color:#9090c0">You've labeled the data. Now you organize, condense, and elevate. Second Cycle moves you from raw codes toward categories, themes, and theory.</div>
+        <div class="tags" style="justify-content:center;margin-top:20px">
+          <span class="tag teal">5 Core Methods</span>
+          <span class="tag gold">From Categories to Theory</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 20: SECOND CYCLE OVERVIEW ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Second Cycle Methods</div>
+      <div class="slide-title small">Second Cycle — Overview</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="card-grid col3" style="margin-bottom:16px">
+        <div class="card teal-accent">
+          <div class="card-title teal">Focused Coding</div>
+          <div class="card-body">Uses the most significant/frequent first-cycle codes to develop the most salient <strong>categories</strong>. More decisive than initial coding.</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal">Axial Coding</div>
+          <div class="card-body">Links categories to subcategories. Specifies properties & dimensions. Asks "how and why" — conditions, strategies, consequences.</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal">Theoretical Coding</div>
+          <div class="card-body">Integrates all categories around a central/core category — the theoretical code becomes the backbone of your emerging theory.</div>
+        </div>
+        <div class="card gold-accent">
+          <div class="card-title">Pattern Coding</div>
+          <div class="card-body">Groups first-cycle codes into explanatory, inferential meta-codes — themes, configurations, and theoretical constructs. The "meta-code."</div>
+        </div>
+        <div class="card purple-accent">
+          <div class="card-title purple">Elaborative Coding</div>
+          <div class="card-body">"Top-down" coding that tests and extends theory from a <em>previous</em> study with new data. Requires two related studies.</div>
+        </div>
+        <div class="card" style="border:1px solid rgba(255,255,255,0.1)">
+          <div class="card-title" style="color:#9090c0">Key Distinction</div>
+          <div class="card-body">Second cycle methods <em>reduce</em> the number of codes while <em>deepening</em> the level of analysis. You're synthesizing, not labeling.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 21: FOCUSED CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Second Cycle — Method 1</div>
+      <div class="slide-title">Focused Coding</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Searches for the <span class="highlight">most frequent or significant</span> codes from first cycle to develop the most salient categories. "Requires decisions about which initial codes make the most analytic sense" (Charmaz, 2014).</div>
+          <div class="body-text" style="margin-bottom:14px">Unlike Axial Coding, Focused Coding does not distract attention to a category's properties and dimensions — the goal is simply to develop <span class="highlight-teal">strong categories.</span></div>
+          <div class="quote-block teal">"Focused Coding follows In Vivo, Process, and/or Initial Coding but it can also be applied with other coding methods to categorize data."<cite>— Charmaz, 2014</cite></div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">The Process</div>
+            <div class="card-body">1. Review all first-cycle codes<br>2. Identify which codes appear most often OR feel most significant<br>3. Use those codes as category labels<br>4. Sort similarly coded data under those categories (using gerunds)</div>
+          </div>
+          <div class="code-ex">
+            <div style="color:#3db89e;font-size:0.75rem;margin-bottom:6px">INITIAL CODES → FOCUSED CATEGORY</div>
+            <div class="data-line">"popular," "best friends since K"</div>
+            <div class="data-line">"hang out with everyone"</div>
+            <div class="code-line">↓</div>
+            <div class="code-line">MAINTAINING FRIENDSHIPS</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 22: AXIAL CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Second Cycle — Method 2</div>
+      <div class="slide-title">Axial Coding</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Extends Initial/Focused Coding by strategically <span class="highlight">reassembling data that was fractured</span> during first cycle. Links categories to subcategories and specifies their properties and dimensions.</div>
+          <div class="body-text" style="margin-bottom:14px">The "axis" = a category (like a wheel's axis with spokes). The axis asks: <em>"How and why does this happen?"</em></div>
+          <div class="card teal-accent">
+            <div class="card-title teal">What Axial Coding Specifies</div>
+            <div class="card-body"><strong>Properties:</strong> characteristics or attributes of a category<br><strong>Dimensions:</strong> location along a continuum or range<br><strong>Context:</strong> conditions under which it occurs<br><strong>Consequences:</strong> what happens as a result</div>
+          </div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Paradigm Model</div>
+            <div class="card-body">Conditions → Context → Strategies → Consequences<br><br>This model asks: Under what conditions does this happen? In what context? Through what strategies? With what consequences?</div>
+          </div>
+          <div class="code-ex">
+            <div style="color:#C9A84C;font-size:0.75rem;margin-bottom:4px">AXIAL CODE STRUCTURE</div>
+            <div class="code-line">MAINTAINING FRIENDSHIPS</div>
+            <div class="data-line">  ↳ When: school transitions</div>
+            <div class="data-line">  ↳ How: "hanging out," "checking in"</div>
+            <div class="data-line">  ↳ Why: fear of social isolation</div>
+            <div class="data-line">  ↳ Result: sense of belonging</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 23: THEORETICAL CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Second Cycle — Method 3 (GT)</div>
+      <div class="slide-title">Theoretical Coding</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Integrates all categories around a <span class="highlight">central or core category</span> that "explains what this research is all about" (Strauss & Corbin, 1998). The theoretical code is the <em>backbone</em> of the emerging theory.</div>
+          <div class="quote-block">"The core category consists of all the products of analysis condensed into a few words that seem to explain what 'this research is all about.'"<cite>— Strauss & Corbin, 1998, p. 146</cite></div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">A Theory Has Five Qualities</div>
+            <div class="card-body">1. Patterned relationship between ≥2 concepts<br>2. Predicts action through if–then logic<br>3. Accounts for variation in observations<br>4. Explains HOW and WHY something happens<br>5. Provides guidance for improving social life</div>
+          </div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Core Category Examples</div>
+            <div class="card-body">Surviving • Positioning • Adapting • Personal preservation while dying • Negotiating belonging • Resisting erasure</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 24: PATTERN CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Second Cycle — Method 4</div>
+      <div class="slide-title">Pattern Coding</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Groups first-cycle codes into a smaller number of <span class="highlight">explanatory or inferential meta-codes</span> — themes, configurations, or explanations. The "meta-code."</div>
+          <div class="body-text" style="margin-bottom:14px">"Pattern Codes are explanatory or inferential codes, ones that identify a theme, configuration, or explanation. They pull together a lot of material from first cycle coding into more meaningful and parsimonious units." (Miles et al., 2020)</div>
+          <div class="card gold-accent">
+            <div class="card-title">Filing Cabinet Analogy</div>
+            <div class="card-body">Focused Code = individual file folder<br>Pattern Code = label on the filing cabinet drawer containing all related folders</div>
+          </div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">Pattern Coding Is Good For</div>
+            <div class="card-body">• Condensing large data sets<br>• Searching for causes & explanations<br>• Examining social networks & relationships<br>• Forming theoretical constructs<br>• Cross-case analysis</div>
+          </div>
+          <div class="code-ex">
+            <div style="color:#C9A84C;font-size:0.75rem;margin-bottom:4px">FIRST CYCLE → PATTERN CODE</div>
+            <div class="data-line">unclear instructions + rushed directions</div>
+            <div class="data-line">+ incomplete directions</div>
+            <div class="code-line">↓</div>
+            <div class="code-line">COMMUNICATION BREAKDOWN</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 25: ELABORATIVE CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Second Cycle — Method 5</div>
+      <div class="slide-title">Elaborative Coding</div>
+      <div class="accent-bar purple-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> "Top-down" coding that develops theory further using <em>existing</em> theoretical constructs from a <em>previous</em> study. Contrasts with grounded theory's "bottom-up" approach.</div>
+          <div class="quote-block">"In elaborative coding where the goal is to refine theoretical constructs from a previous study, relevant text is selected with those constructs in mind."<cite>— Auerbach & Silverstein, 2003, p. 104</cite></div>
+          <div class="body-text" style="margin-top:12px">Requires <span class="highlight">minimum two related studies</span> — one completed, one in progress. The second study can support, modify, or disconfirm the first.</div>
+        </div>
+        <div>
+          <div class="card purple-accent" style="margin-bottom:12px">
+            <div class="card-title purple">Best For</div>
+            <div class="card-body">• Theory-corroborating studies<br>• Mixed methods (comparing qualitative & quantitative stages)<br>• Qualitative metasummary & metasynthesis<br>• Secondary analysis of existing data sets</div>
+          </div>
+          <div class="card gold-accent">
+            <div class="card-title">Example Application</div>
+            <div class="card-body">Study 1 builds theory on identity development in youth theatre. Study 2 uses those theoretical constructs as a priori codes to analyze data from a new cohort of youth — elaborating and refining the original theory.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 26: ACTIVITY — SECOND CYCLE ═══ -->
+    <div class="slide bg-teal">
+      <div class="eyebrow">🎯 Activity — Second Cycle Practice</div>
+      <div class="slide-title small">From First Cycle Codes to Categories</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="body-text" style="margin-bottom:12px">Below are six first-cycle codes from an interview study about Black college students' experiences. Group them into two or three Focused Categories and write one Axial Code connection.</div>
+      <div class="card-grid col3" style="margin-bottom:14px">
+        <div class="card gold-accent"><div class="card-body" style="font-family:monospace">"hiding my grades" • PERFORMING IGNORANCE • "dumbing down"</div></div>
+        <div class="card teal-accent"><div class="card-body" style="font-family:monospace">SEEKING MENTORS • "finding my people" • BUILDING COMMUNITY</div></div>
+        <div class="card purple-accent"><div class="card-body" style="font-family:monospace">RESISTING STEREOTYPES • "proving them wrong" • ASSERTING EXCELLENCE</div></div>
+      </div>
+      <div class="activity-box">
+        <div class="activity-label">Your Focused Categories + Axial Connection</div>
+        <div class="activity-prompt">Name 2–3 Focused Categories from these codes. Then write one Axial Code that links two categories (e.g., "When X occurs → strategy Y → consequence Z").</div>
+        <textarea class="activity-textarea" id="a4" rows="5" placeholder="Category 1: ...&#10;Category 2: ...&#10;Axial link: When _____ occurs, students respond by _____, resulting in _____"></textarea>
+      </div>
+      <button class="save-btn" onclick="saveActivity('act2',['a4'])">💾 Save Response</button>
+      <span class="saved-note" id="act2-saved">✓ Saved!</span>
+    </div>
+
+    <!-- ═══ SLIDE 27: SECTION BREAK — GT CANON ═══ -->
+    <div class="slide bg-navy">
+      <div class="section-hero">
+        <div class="section-num">03</div>
+        <div class="section-label">Part Three</div>
+        <div class="slide-title large" style="text-align:center;margin-bottom:16px">The Grounded<br>Theory Canon</div>
+        <div class="accent-bar teal-bar" style="margin:0 auto 20px"></div>
+        <div class="body-text" style="max-width:500px;text-align:center;color:#9090c0">The full sequence of coding methods as used in classical and constructivist grounded theory — from raw data to emergent theory.</div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 28: GT SEQUENCE ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Grounded Theory</div>
+      <div class="slide-title">The GT Coding Sequence</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="chain">
+        <span class="chain-item">In Vivo Coding</span>
+        <span class="chain-arrow">+</span>
+        <span class="chain-item">Process Coding</span>
+        <span class="chain-arrow">↓</span>
+        <span class="chain-item">Initial Coding</span>
+        <span class="chain-arrow">↓</span>
+        <span class="chain-item">Focused Coding</span>
+        <span class="chain-arrow">↓</span>
+        <span class="chain-item">Axial Coding</span>
+        <span class="chain-arrow">↓</span>
+        <span class="chain-item">Theoretical Coding</span>
+      </div>
+      <div class="card-grid col3" style="margin-top:12px">
+        <div class="card gold-accent">
+          <div class="card-title">Glaser & Strauss (1967)</div>
+          <div class="card-body"><em>The Discovery of Grounded Theory.</em> Original formulation — data generates theory, not the other way around. Constant comparative method.</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal">Strauss & Corbin (1998)</div>
+          <div class="card-body">Added systematic procedures: open → axial → selective coding. More structured approach with the paradigm model.</div>
+        </div>
+        <div class="card purple-accent">
+          <div class="card-title purple">Charmaz (2014)</div>
+          <div class="card-body">Constructivist GT — meaning is co-constructed between researcher and participants. Initial → Focused → Theoretical Coding. Values reflexivity.</div>
+        </div>
+      </div>
+      <div class="body-text dim" style="margin-top:14px;font-size:0.82rem">Memo writing is essential throughout every stage of the GT sequence — memos are "the mortar" that holds data and theory together (Stern, 2007).</div>
+    </div>
+
+    <!-- ═══ SLIDE 29: MEMO WRITING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Analytic Process</div>
+      <div class="slide-title">Memo Writing</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px">Memos are <span class="highlight">"the mortar holding the bricks of data together"</span> (Stern, 2007). They are the informal written record of your thinking, coding decisions, emerging ideas, and analytic reflections.</div>
+          <div class="quote-block">"Memos are analytical notes that researchers write to themselves throughout the research and analysis process."<cite>— Saldaña, 2021</cite></div>
+          <div class="body-text" style="margin-top:12px">Memos are not polished writing — they are <span class="highlight-teal">uncensored and permissibly messy.</span> They are where your thinking happens.</div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">Types of Memos (15 total)</div>
+            <div class="card-body">Analytical • Reflexive • Methodological • Theoretical • Code notes • Category notes • Comparison notes • Relationship notes • Visual • Integration • Saturation • Positionality • Data display memos • Team notes • Final integration</div>
+          </div>
+          <div class="card gold-accent">
+            <div class="card-title">Memo Writing Generates</div>
+            <div class="card-body">Codes • Categories • Themes • Conceptual connections • Research questions • Theoretical insights</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 30: SECTION BREAK — CODE TO THEORY ═══ -->
+    <div class="slide bg-navy">
+      <div class="section-hero">
+        <div class="section-num">04</div>
+        <div class="section-label">Part Four</div>
+        <div class="slide-title large" style="text-align:center;margin-bottom:16px">The Code-to-Theory<br>Model</div>
+        <div class="accent-bar gold-bar" style="margin:0 auto 20px"></div>
+        <div class="body-text" style="max-width:500px;text-align:center;color:#9090c0">Saldaña's full analytic progression — from raw data labels to generalizable, explanatory theory. Understanding each level is critical for qualitative rigor.</div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 31: CODE ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Code-to-Theory — Level 1</div>
+      <div class="slide-title">Codes</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text lg" style="margin-bottom:16px">The <span class="highlight">foundational unit</span> of qualitative analysis. A code is a word or short phrase that captures the essence of a data segment.</div>
+          <div class="body-text" style="margin-bottom:14px">Codes can be:</div>
+          <ul style="list-style:none;padding:0;display:flex;flex-direction:column;gap:8px">
+            <li style="display:flex;gap:10px"><span style="color:#C9A84C;font-weight:700">▸</span><span class="body-text">Descriptive (noun-based topic labels)</span></li>
+            <li style="display:flex;gap:10px"><span style="color:#C9A84C;font-weight:700">▸</span><span class="body-text">In Vivo (participant's own words)</span></li>
+            <li style="display:flex;gap:10px"><span style="color:#C9A84C;font-weight:700">▸</span><span class="body-text">Process (gerunds capturing action)</span></li>
+            <li style="display:flex;gap:10px"><span style="color:#C9A84C;font-weight:700">▸</span><span class="body-text">Emotional (feelings and affects)</span></li>
+            <li style="display:flex;gap:10px"><span style="color:#C9A84C;font-weight:700">▸</span><span class="body-text">Conceptual (abstract, higher-order)</span></li>
+          </ul>
+        </div>
+        <div>
+          <div class="card gold-accent">
+            <div class="card-title">Key Principles</div>
+            <div class="card-body">• Applied to words, sentences, paragraphs, or larger chunks<br>• One passage can receive multiple codes<br>• Codes are tentative — expect revision<br>• Codes are YOUR interpretations, shaped by YOUR positionality</div>
+          </div>
+          <div class="chain" style="margin-top:14px;flex-wrap:nowrap">
+            <span class="chain-item" style="background:rgba(201,168,76,0.3)">CODES</span>
+            <span class="chain-arrow">→</span>
+            <span class="chain-item" style="background:rgba(201,168,76,0.15)">categories</span>
+            <span class="chain-arrow">→</span>
+            <span class="chain-item" style="background:rgba(201,168,76,0.08)">themes</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 32: CATEGORIES ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Code-to-Theory — Level 2</div>
+      <div class="slide-title">Categories</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text lg" style="margin-bottom:14px">A <span class="highlight">category</span> clusters codes that share some characteristic — "the beginning of a pattern." Categories are given names that capture their collective meaning.</div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">What Makes a Good Category?</div>
+            <div class="card-body">• Has a rule for inclusion (propositional statement)<br>• Groups comparable codes<br>• Can be a descriptive topic OR a conceptual process<br>• May have subcategories for finer distinction</div>
+          </div>
+          <div class="quote-block">Example Category Rule for Inclusion:<br><br>"Physical Health: The participant shares matters related to physical health such as wellness, medication, pain..."<cite>— Maykut & Morehouse, 1994</cite></div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">Hierarchical Structure</div>
+            <div class="card-body">Category: TEACHER SKILLS<br>  Subcategory: Instructional Skills<br>    Code: PEDAGOGICAL<br>    Code: SOCIO-EMOTIONAL<br>    Code: TECHNICAL<br>  Subcategory: Management Skills<br>    Code: BEHAVIORIST TECHNIQUES<br>    Code: GROUP MANAGEMENT</div>
+          </div>
+          <div class="body-text dim" style="font-size:0.82rem">Codes can appear in more than one category if justified ("fuzzy sets" — Harding, 2019). Categories are not always discretely bounded.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 33: THEMES ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Code-to-Theory — Level 3</div>
+      <div class="slide-title">Themes</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text lg" style="margin-bottom:14px">A <span class="highlight">theme</span> is an extended phrase or sentence capturing a <em>pattern of meaning</em> across the data. Themes go beyond categories to make a statement about what is happening.</div>
+          <div class="body-text" style="margin-bottom:14px">Themes answer: <span class="highlight-teal">"What is really going on here?"</span> They are more interpretive, more analytical, and more generalizable than categories.</div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Category vs. Theme</div>
+            <div class="card-body"><strong>Category (topic):</strong> ACADEMIC IDENTITY<br><br><strong>Theme (interpretive):</strong> "Black students navigate dual academic identities to survive majority-white educational spaces while protecting their sense of self."</div>
+          </div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">How Themes Are Formed</div>
+            <div class="card-body">• Constant comparison across categories<br>• Memo writing that surfaces patterns<br>• Theoretical sensitivity — your knowledge of literature<br>• Negative case analysis — what doesn't fit?<br>• Peer debriefing and member checking</div>
+          </div>
+          <div class="body-text dim" style="font-size:0.82rem">Themes often carry the narrative weight of qualitative findings. They are what you discuss in results sections and what readers remember.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 34: CONCEPTS & ASSERTIONS ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Code-to-Theory — Levels 4–5</div>
+      <div class="slide-title small">Concepts & Assertions</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="card-grid col2" style="margin-bottom:14px">
+        <div class="card gold-accent">
+          <div class="card-title" style="font-size:1rem">Concepts</div>
+          <div class="card-body">Abstract, transferable ideas that move <strong>beyond the local data</strong> to apply more broadly. Concepts can be held in the hand of the mind, not just in the specifics of the data.<br><br><em>Examples:</em> surviving, code-switching, resisting erasure, performing competence, navigating duality<br><br>Concepts can travel across studies, populations, and contexts — making them theoretical building blocks.</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal" style="font-size:1rem">Assertions</div>
+          <div class="card-body">Declarative statements about what you, the researcher, have come to believe based on your evidence. Assertions are your <strong>interpretive claims.</strong><br><br><em>Example:</em> "Participants consistently engaged in identity management as a strategy for navigating racial microaggressions in predominantly white institutions."<br><br>Assertions lead to propositions — which lead to theory.</div>
+        </div>
+      </div>
+      <div class="chain" style="justify-content:center">
+        <span class="chain-item">Codes</span><span class="chain-arrow">→</span>
+        <span class="chain-item">Categories</span><span class="chain-arrow">→</span>
+        <span class="chain-item">Themes</span><span class="chain-arrow">→</span>
+        <span class="chain-item">Concepts</span><span class="chain-arrow">→</span>
+        <span class="chain-item" style="background:rgba(201,168,76,0.25)">Assertions</span><span class="chain-arrow">→</span>
+        <span class="chain-item" style="background:rgba(201,168,76,0.1)">Theory</span>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 35: THEORY ═══ -->
+    <div class="slide bg-navy">
+      <div class="eyebrow">Code-to-Theory — Level 7</div>
+      <div class="slide-title">Theory</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text lg" style="margin-bottom:14px">A <span class="highlight">theory</span> is a <em>generalizable statement</em> that expresses a patterned relationship between concepts — predictive, explanatory, and applicable to social life.</div>
+          <div class="card gold-accent">
+            <div class="card-title">5 Characteristics of Theory</div>
+            <div class="card-body">1. Patterned relationship between ≥2 concepts<br>2. Predicts/controls action through if–then logic<br>3. Accounts for variation in observations<br>4. Explains HOW and WHY something happens<br>5. Provides insight for improving social life</div>
+          </div>
+        </div>
+        <div>
+          <div class="quote-block" style="margin-bottom:12px">"Friends are defined by shared psychological intimacies."<cite>— Riley & Wiggins, 2019, p. 255 (example theory statement)</cite></div>
+          <div class="card teal-accent">
+            <div class="card-title teal">Not Every Study Reaches Theory</div>
+            <div class="card-body">Most qualitative studies produce <strong>themes</strong> or <strong>conceptual frameworks</strong>, not formal theory. Grounded theory studies aim for theory. Mixed methods and case studies often stop at assertions and propositions — and that's rigorous and valid.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 36: CODE-TO-THEORY FULL VISUAL ═══ -->
+    <div class="slide bg-navy">
+      <div class="eyebrow">Synthesis</div>
+      <div class="slide-title small">The Full Code-to-Theory Journey</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="ladder">
+        <div class="rung r1"><span class="rung-num">📄</span><span><strong>Raw Data</strong> — transcripts, field notes, documents, audio, video</span></div>
+        <div class="rung r2"><span class="rung-num">🏷</span><span><strong>First Cycle Codes</strong> — label what you observe; stay close to data; explore</span></div>
+        <div class="rung r3"><span class="rung-num">🗂</span><span><strong>Categories</strong> — cluster codes by shared meaning; develop inclusion rules</span></div>
+        <div class="rung r4"><span class="rung-num">🔍</span><span><strong>Second Cycle Codes</strong> — Focused, Axial, Pattern coding; reduce and deepen</span></div>
+        <div class="rung r5"><span class="rung-num">🌐</span><span><strong>Themes</strong> — interpretive patterns that make statements about the data</span></div>
+        <div class="rung r6"><span class="rung-num">💡</span><span><strong>Concepts & Assertions</strong> — abstract, transferable; researcher's interpretive claims</span></div>
+        <div class="rung r7"><span class="rung-num">⭐</span><span><strong>Theory / Propositions</strong> — generalizable, explanatory, applicable to social life</span></div>
+      </div>
+      <div class="body-text dim" style="font-size:0.8rem;margin-top:10px;text-align:center">Memo writing accompanies every step. Positionality shapes every interpretation.</div>
+    </div>
+
+    <!-- ═══ SLIDE 37: CHOOSING A METHOD ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Practical Guide</div>
+      <div class="slide-title small">How to Choose a Coding Method</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="card-grid col2" style="margin-top:8px">
+        <div class="card gold-accent">
+          <div class="card-title">If you want to… → Use this method</div>
+          <div class="card-body">
+            Honor participant language → <strong>In Vivo</strong><br>
+            Capture action & change → <strong>Process</strong><br>
+            Label basic topics → <strong>Descriptive</strong><br>
+            Document context/demographics → <strong>Attribute</strong><br>
+            Stay open to all possibilities → <strong>Initial (GT)</strong><br>
+            Capture emotions → <strong>Emotion</strong><br>
+            Understand worldview → <strong>Values</strong><br>
+            Find power conflicts → <strong>Versus</strong><br>
+            Do a first broad pass → <strong>Holistic</strong><br>
+            Apply prior theory → <strong>Provisional</strong>
+          </div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">For Second Cycle</div>
+            <div class="card-body">
+              Build categories (GT) → <strong>Focused Coding</strong><br>
+              Link categories + dimensions → <strong>Axial Coding</strong><br>
+              Build toward theory (GT) → <strong>Theoretical Coding</strong><br>
+              Find explanatory meta-themes → <strong>Pattern Coding</strong><br>
+              Extend prior theory → <strong>Elaborative Coding</strong>
+            </div>
+          </div>
+          <div class="card purple-accent">
+            <div class="card-title purple">For Mixed Methods</div>
+            <div class="card-body">Structural Coding (organizes by research question) + Magnitude Coding (quantitizes qualitative data) + Provisional Coding (tests prior theory) are especially useful in mixed methods designs.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 38: ACTIVITY — METHOD MATCHING ═══ -->
+    <div class="slide bg-teal">
+      <div class="eyebrow">🎯 Activity — Method Matching</div>
+      <div class="slide-title small">Which Method Would You Use?</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="body-text" style="margin-bottom:14px">For each scenario below, choose a coding method and explain why.</div>
+      <div class="card-grid col2" style="margin-bottom:12px">
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">Scenario A</div>
+          <div class="activity-prompt">You are analyzing interview transcripts with 20 Black high school students about belonging. You want to center their own language and protect their emic perspective.</div>
+          <textarea class="activity-textarea" id="a5" rows="2" placeholder="Method: ___ Because: ___"></textarea>
+        </div>
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">Scenario B</div>
+          <div class="activity-prompt">You've done Initial Coding on 15 transcripts. You now want to identify which 5-6 codes appear most often and use them to build your main categories.</div>
+          <textarea class="activity-textarea" id="a6" rows="2" placeholder="Method: ___ Because: ___"></textarea>
+        </div>
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">Scenario C</div>
+          <div class="activity-prompt">You're studying power dynamics between teachers and administrators. Your data keeps showing "we vs. them" rhetoric and conflicts over curriculum control.</div>
+          <textarea class="activity-textarea" id="a7" rows="2" placeholder="Method: ___ Because: ___"></textarea>
+        </div>
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">Scenario D</div>
+          <div class="activity-prompt">You want to test whether the theoretical constructs from a 2021 study on racial socialization apply to a new data set you collected in 2024.</div>
+          <textarea class="activity-textarea" id="a8" rows="2" placeholder="Method: ___ Because: ___"></textarea>
+        </div>
+      </div>
+      <button class="save-btn" onclick="saveActivity('act3',['a5','a6','a7','a8'])">💾 Save Responses</button>
+      <span class="saved-note" id="act3-saved">✓ Saved!</span>
+    </div>
+
+    <!-- ═══ SLIDE 39: STRUCTURAL CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Special Method — Mixed Methods</div>
+      <div class="slide-title">Structural Coding</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px"><span class="highlight">Definition:</span> Applies a "content-based or conceptual phrase representing a topic of inquiry to a larger segment of data that relates to a specific research question" (MacQueen et al., 2008).</div>
+          <div class="body-text" style="margin-bottom:14px">Structural Coding is <span class="highlight">question-based coding</span> — each code directly links to a research question from the study. It acts as a <em>labeling and indexing device</em> for cross-participant comparison.</div>
+          <div class="quote-block teal">"Structural Coding acts as a labeling and indexing device, allowing researchers to quickly access data likely to be relevant to a particular analysis from a larger data set."<cite>— Namey et al., 2008, p. 141</cite></div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">Best For</div>
+            <div class="card-body">• Multiple participants using standardized protocols<br>• Hypothesis testing<br>• Mixed methods studies<br>• Semi-structured interview data<br>• Cross-participant comparison</div>
+          </div>
+          <div class="code-ex">
+            <div style="color:#3db89e;font-size:0.75rem;margin-bottom:4px">STRUCTURAL CODE EXAMPLE</div>
+            <div class="data-line">RQ: "What cessation techniques have</div>
+            <div class="data-line"> participants attempted?"</div>
+            <div class="code-line">→ SMOKING CESSATION ATTEMPTS</div>
+            <div class="code-line">→ CESSATION TECHNIQUE OUTCOMES</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 40: POSITIONALITY IN CODING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Critical Lens</div>
+      <div class="slide-title">Positionality & Coding</div>
+      <div class="accent-bar purple-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text lg" style="margin-bottom:14px">Your <span class="highlight">codes are never neutral</span>. Every code reflects the researcher's social location, training, theoretical lens, and lived experience.</div>
+          <div class="body-text" style="margin-bottom:14px">Saldaña acknowledges that coding is shaped by who you are. Reflexive coding practice means asking: <em>Why did I choose this code? What am I seeing? What am I missing? Whose perspective does this code center?</em></div>
+          <div class="card purple-accent">
+            <div class="card-title purple">Reflexivity Questions for Coders</div>
+            <div class="card-body">• What assumptions am I bringing to this datum?<br>• Who benefits from this interpretation?<br>• What would a participant think of this code?<br>• What does my positionality make visible or invisible?</div>
+          </div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Analytic Memos as Reflexive Tools</div>
+            <div class="card-body">Write positionality memos before, during, and after coding. Document when your identities as researcher intersect with the data — moments of resonance and dissonance both matter.</div>
+          </div>
+          <div class="card teal-accent">
+            <div class="card-title teal">For Your Research</div>
+            <div class="card-body">How does your racial, gender, class, or professional identity shape how you read this transcript? Write it in a memo — this is data too.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 41: CODEBOOK DEVELOPMENT ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Analytic Process</div>
+      <div class="slide-title">Building a Codebook</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px">A <span class="highlight">codebook</span> is your organized record of all codes, their definitions, inclusion criteria, examples, and frequency. It ensures consistency (especially in team research) and makes your analytic process transparent and auditable.</div>
+          <div class="card gold-accent">
+            <div class="card-title">Codebook Entry Components</div>
+            <div class="card-body">• Code name (short, memorable)<br>• Definition (2–4 sentences)<br>• When to apply (inclusion criteria)<br>• When NOT to apply (exclusion criteria)<br>• Example excerpt from data<br>• Counter-example (if helpful)<br>• Related codes</div>
+          </div>
+        </div>
+        <div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">Codebook Development Process</div>
+            <div class="card-body">1. Complete first-cycle coding on a sample<br>2. Draft initial code definitions<br>3. Code second sample independently<br>4. Compare codes (intercoder agreement)<br>5. Discuss discrepancies, refine definitions<br>6. Update codebook<br>7. Apply to full data set</div>
+          </div>
+          <div class="card purple-accent">
+            <div class="card-title purple">Living Document</div>
+            <div class="card-body">Your codebook evolves. New codes emerge, old ones collapse or split. Track versions and date all changes — this is your audit trail.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 42: INTERCODER RELIABILITY ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Research Quality</div>
+      <div class="slide-title">Intercoder Reliability & Trustworthiness</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="body-text" style="margin-bottom:14px">In team research, two or more coders independently code the same data, then compare. The goal is not <em>perfect agreement</em> — it's <span class="highlight">documented dialogue about disagreements.</span></div>
+          <div class="card teal-accent" style="margin-bottom:12px">
+            <div class="card-title teal">Common Methods</div>
+            <div class="card-body">• Cohen's Kappa (κ) — measures agreement beyond chance<br>• Percentage agreement (simpler, less rigorous)<br>• Consensus coding discussions<br>• Saturation check — are new codes still emerging?</div>
+          </div>
+          <div class="body-text dim" style="font-size:0.82rem">Target: κ ≥ 0.80 for strong intercoder reliability. But process matters as much as the number.</div>
+        </div>
+        <div>
+          <div class="card gold-accent" style="margin-bottom:12px">
+            <div class="card-title">Lincoln & Guba's Trustworthiness</div>
+            <div class="card-body"><strong>Credibility</strong> — prolonged engagement, member checking<br><strong>Transferability</strong> — thick description<br><strong>Dependability</strong> — audit trail, reflexive memos<br><strong>Confirmability</strong> — transparent analytic decisions</div>
+          </div>
+          <div class="card purple-accent">
+            <div class="card-title purple">Reflexive Alternative View</div>
+            <div class="card-body">Charmaz & others argue that in constructivist GT, the goal is not reliability but <em>theoretical sufficiency</em> — have you coded deeply and thoughtfully enough to construct grounded theory?</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 43: ACTIVITY — CODE A TRANSCRIPT ═══ -->
+    <div class="slide bg-teal">
+      <div class="eyebrow">🎯 Activity — Full Cycle Practice</div>
+      <div class="slide-title small">Code This Full Excerpt</div>
+      <div class="accent-bar teal-bar"></div>
+      <div class="code-ex" style="margin-bottom:12px;font-family:inherit;background:rgba(0,0,0,0.4);font-size:0.85rem;line-height:1.8">
+        <div style="color:#c0e8e0">"My mom always told me: 'you have to work twice as hard to get half as much.' I used to hate hearing that. But now I'm in college and I see it. I'm in study groups where I'm the only Black student and they look at me like I don't belong. So I just over-prepare. I get there early. I stay late. I know every answer before they ask it. It's exhausting, but it works."</div>
+      </div>
+      <div class="card-grid col3" style="margin-bottom:10px">
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">2 In Vivo Codes</div>
+          <textarea class="activity-textarea" id="a9" rows="3" placeholder="Use participant's exact words in quotes..."></textarea>
+        </div>
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">2 Process Codes (-ing)</div>
+          <textarea class="activity-textarea" id="a10" rows="3" placeholder="e.g., OVER-PREPARING FOR SURVIVAL"></textarea>
+        </div>
+        <div class="activity-box" style="margin-top:0">
+          <div class="activity-label">1 Values + 1 Versus Code</div>
+          <textarea class="activity-textarea" id="a11" rows="3" placeholder="Value: ___ Versus: ___"></textarea>
+        </div>
+      </div>
+      <div class="activity-box" style="margin-top:0">
+        <div class="activity-label">Focused Category + Memo Starter</div>
+        <div class="activity-prompt">What would you name the Focused Category for these codes? Write 2 sentences of an analytic memo reflecting on what this data makes you think.</div>
+        <textarea class="activity-textarea" id="a12" rows="3" placeholder="Category name: ___&#10;Memo: This excerpt suggests..."></textarea>
+      </div>
+      <button class="save-btn" onclick="saveActivity('act4',['a9','a10','a11','a12'])">💾 Save All Codes</button>
+      <span class="saved-note" id="act4-saved">✓ Saved!</span>
+    </div>
+
+    <!-- ═══ SLIDE 44: KEY TAKEAWAYS ═══ -->
+    <div class="slide bg-navy">
+      <div class="eyebrow">Synthesis</div>
+      <div class="slide-title">Key Takeaways</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="card-grid col2" style="margin-top:8px">
+        <div class="card gold-accent">
+          <div class="card-title">1. Coding is Interpretive</div>
+          <div class="card-body">Codes are not found — they are constructed. Every code reflects your positionality, theoretical lens, and analytical choices. Own that.</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal">2. Cycle Through Your Data</div>
+          <div class="card-body">First Cycle opens possibilities. Second Cycle narrows, deepens, and elevates. You may need three or four cycles before your analysis feels solid.</div>
+        </div>
+        <div class="card teal-accent">
+          <div class="card-title teal">3. No Single Right Method</div>
+          <div class="card-body">Choose methods that match your data, methodology, and research questions. Mix methods within and across cycles as needed — Saldaña encourages it.</div>
+        </div>
+        <div class="card gold-accent">
+          <div class="card-title">4. Memos Are Not Optional</div>
+          <div class="card-body">"Memos are the mortar." Writing analytic memos is what separates coding from analysis. Start them day one and never stop.</div>
+        </div>
+        <div class="card purple-accent">
+          <div class="card-title purple">5. Theory Takes Time</div>
+          <div class="card-body">The path from code to theory is long and non-linear. Trust the process. Stay curious. Let the data lead — and let your positionality inform, not distort.</div>
+        </div>
+        <div class="card gold-accent">
+          <div class="card-title">6. Code Smart, Not Hard</div>
+          <div class="card-body">Quality over quantity. 20 well-developed, analytically rich codes are worth more than 200 thin, mechanical labels. Depth is the goal.</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 45: FURTHER READING ═══ -->
+    <div class="slide bg-dark">
+      <div class="eyebrow">Resources</div>
+      <div class="slide-title small">Further Reading & Foundational Sources</div>
+      <div class="accent-bar gold-bar"></div>
+      <div class="two-col">
+        <div>
+          <div class="card gold-accent" style="margin-bottom:10px">
+            <div class="card-title">Primary Text</div>
+            <div class="card-body">Saldaña, J. (2021). <em>The Coding Manual for Qualitative Researchers</em> (4th ed.). SAGE Publications.</div>
+          </div>
+          <div class="card teal-accent" style="margin-bottom:10px">
+            <div class="card-title teal">Grounded Theory</div>
+            <div class="card-body">Charmaz, K. (2014). <em>Constructing Grounded Theory</em> (2nd ed.). SAGE.<br><br>Corbin, J., & Strauss, A. (2015). <em>Basics of Qualitative Research</em> (4th ed.). SAGE.<br><br>Glaser, B., & Strauss, A. (1967). <em>The Discovery of Grounded Theory.</em> Aldine.</div>
+          </div>
+        </div>
+        <div>
+          <div class="card purple-accent" style="margin-bottom:10px">
+            <div class="card-title purple">Analysis & Design</div>
+            <div class="card-body">Miles, M., Huberman, A., & Saldaña, J. (2020). <em>Qualitative Data Analysis</em> (4th ed.). SAGE.<br><br>Creswell, J. W., & Creswell, J. D. (2018). <em>Research Design</em> (5th ed.). SAGE.</div>
+          </div>
+          <div class="card gold-accent">
+            <div class="card-title">Trustworthiness</div>
+            <div class="card-body">Lincoln, Y., & Guba, E. (1985). <em>Naturalistic Inquiry.</em> SAGE.<br><br>Auerbach, C., & Silverstein, L. (2003). <em>Qualitative Data.</em> NYU Press.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ SLIDE 46: CLOSING ═══ -->
+    <div class="slide bg-navy">
+      <div class="section-hero">
+        <div class="section-label">Remember</div>
+        <div class="slide-title large" style="text-align:center;margin-bottom:20px">"Code smart,<br>not hard."</div>
+        <div class="accent-bar gold-bar" style="margin:0 auto 20px"></div>
+        <div class="body-text" style="text-align:center;max-width:560px;margin-bottom:20px;font-size:1rem;color:#b0b0d0">Qualitative coding is not a checklist — it is a conversation with your data. Stay curious. Stay reflexive. Let the data and theory build together, one code at a time.</div>
+        <div class="quote-block" style="text-align:left;max-width:540px">"Memos are the mortar holding the bricks of data together."<cite>— Stern, 2007</cite></div>
+        <div class="tags" style="justify-content:center;margin-top:20px">
+          <span class="tag gold">Saldaña, 2021</span>
+          <span class="tag teal">Qualitative Coding Methods</span>
+          <span class="tag gold">Grounded Theory</span>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /stage -->
+
+  <div class="nav">
+    <button class="nav-btn" id="prev" onclick="go(-1)" disabled>← Prev</button>
+    <div class="dots" id="dots"></div>
+    <button class="nav-btn" id="next" onclick="go(1)">Next →</button>
+  </div>
+</div><!-- /shell -->
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const N = slides.length;
+let cur = 0;
+
+// Load from localStorage
+const saved = localStorage.getItem('saldana_slide');
+if(saved) cur = Math.min(parseInt(saved)||0, N-1);
+
+// Build dots
+const dotsEl = document.getElementById('dots');
+for(let i=0;i<N;i++){
+  const d = document.createElement('div');
+  d.className='dot-nav';
+  d.title='Slide '+(i+1);
+  d.onclick=()=>goTo(i);
+  dotsEl.appendChild(d);
+}
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur=n;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('active');
+  document.getElementById('ctr').textContent=(cur+1)+' / '+N;
+  document.getElementById('prev').disabled=(cur===0);
+  document.getElementById('next').disabled=(cur===N-1);
+  document.getElementById('pbar').style.width=((cur+1)/N*100)+'%';
+  localStorage.setItem('saldana_slide', cur);
+}
+
+function go(d){ goTo(Math.max(0,Math.min(N-1,cur+d))); }
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key===' ') go(1);
+  if(e.key==='ArrowLeft') go(-1);
+});
+
+// Activity save
+function saveActivity(key, ids){
+  const data={};
+  ids.forEach(id=>{ data[id]=document.getElementById(id).value; });
+  localStorage.setItem('saldana_'+key, JSON.stringify(data));
+  const note=document.getElementById(key+'-saved');
+  if(note){ note.style.display='inline'; setTimeout(()=>note.style.display='none',2500); }
+}
+
+// Restore saved activity text
+['act1','act2','act3','act4'].forEach(key=>{
+  const raw=localStorage.getItem('saldana_'+key);
+  if(!raw) return;
+  try{
+    const data=JSON.parse(raw);
+    Object.keys(data).forEach(id=>{
+      const el=document.getElementById(id);
+      if(el) el.value=data[id];
+    });
+  }catch(e){}
+});
+
+goTo(cur);
+</script>
+</body>
+</html>
